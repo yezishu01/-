@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>德州扑克 - 多人对战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --color-pink: #FF6B9D;
+            --color-orange: #FF8E3C;
+            --color-yellow: #FFD166;
+            --color-green: #06D6A0;
+            --color-blue: #118AB2;
+            --color-purple: #9D4EDD;
+            --color-light: #F8F9FA;
+            --color-dark: #212529;
+            --color-table: #1A1F2C;
+            --color-card: #FFFFFF;
+            --color-success: #06D6A0;
+            --color-danger: #EF476F;
+            --color-info: #118AB2;
+            --color-warning: #FFD166;
+            --color-accent: #9D4EDD;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1A1F2C, #2D3047);
+            color: var(--color-light);
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 3px solid var(--color-purple);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            background: linear-gradient(90deg, var(--color-pink), var(--color-orange), var(--color-yellow), var(--color-green), var(--color-blue), var(--color-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2.5em;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            color: #B0B8D9;
+            font-size: 1.1em;
+            font-weight: 300;
+        }
+        
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid rgba(157, 78, 221, 0.3);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .panel-title {
+            background: linear-gradient(90deg, var(--color-pink), var(--color-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(157, 78, 221, 0.3);
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .game-table-container {
+            position: relative;
+            background: rgba(26, 31, 44, 0.8);
+            border-radius: 20px;
+            min-height: 500px;
+            height: 500px;
+            border: 8px solid #8B4513;
+            box-shadow: 
+                inset 0 0 30px rgba(0, 0, 0, 0.6),
+                0 10px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+        
+        .game-table {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        .table-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            z-index: 5;
+            width: 80%;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--color-purple), var(--color-pink));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            letter-spacing: 0.5px;
+            box-shadow: 0 5px 15px rgba(157, 78, 221, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(157, 78, 221, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn:disabled {
+            background: #6c757d;
+            color: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--color-green), #04b586);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--color-danger), #d43f6e);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, var(--color-blue), #0e7a9e);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--color-warning), #f0c14b);
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #B0B8D9;
+            font-weight: 500;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 2px solid rgba(157, 78, 221, 0.3);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--color-purple);
+            box-shadow: 0 0 0 3px rgba(157, 78, 221, 0.2);
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+        }
+        
+        .slider-value {
+            min-width: 50px;
+            text-align: center;
+            background: rgba(157, 78, 221, 0.2);
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: var(--color-light);
+            font-weight: 600;
+        }
+        
+        input[type="range"] {
+            flex-grow: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--color-purple), var(--color-pink));
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .player-list {
+            list-style: none;
+            margin: 10px 0;
+        }
+        
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 5px solid var(--color-purple);
+            transition: all 0.3s;
+        }
+        
+        .player-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(3px);
+        }
+        
+        .player-item.active {
+            border-left-color: var(--color-success);
+            background: rgba(6, 214, 160, 0.1);
+        }
+        
+        .player-item.folded {
+            border-left-color: var(--color-danger);
+            opacity: 0.7;
+        }
+        
+        .player-name {
+            font-weight: 600;
+            color: var(--color-light);
+            font-size: 0.95em;
+        }
+        
+        .player-chips {
+            color: var(--color-yellow);
+            font-weight: 700;
+            font-size: 1em;
+        }
+        
+        .player-status {
+            font-size: 0.75em;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: rgba(6, 214, 160, 0.2);
+            color: var(--color-success);
+        }
+        
+        .status-folded {
+            background: rgba(239, 71, 111, 0.2);
+            color: var(--color-danger);
+        }
+        
+        .status-waiting {
+            background: rgba(17, 138, 178, 0.2);
+            color: var(--color-blue);
+        }
+        
+        .pot-display {
+            text-align: center;
+            font-size: 1.5em;
+            color: var(--color-yellow);
+            margin: 15px 0;
+            font-weight: 800;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .community-cards {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        
+        .card {
+            width: 60px;
+            height: 90px;
+            background: var(--color-card);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.6em;
+            font-weight: 800;
+            color: #2D3047;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .card.red {
+            color: #E63946;
+        }
+        
+        .card.back {
+            background: linear-gradient(135deg, var(--color-purple), var(--color-blue));
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.4em;
+        }
+        
+        .card-value {
+            font-size: 1.4em;
+        }
+        
+        .card-suit {
+            font-size: 1em;
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+        }
+        
+        .player-cards {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        
+        .player-position {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            min-width: 140px;
+            z-index: 10;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .player-position:hover {
+            transform: scale(1.03);
+            border-color: var(--color-purple);
+        }
+        
+        .player-turn {
+            border-color: var(--color-success);
+            box-shadow: 0 0 20px var(--color-success);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px var(--color-success); }
+            50% { box-shadow: 0 0 20px var(--color-success); }
+            100% { box-shadow: 0 0 10px var(--color-success); }
+        }
+        
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .player-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--color-pink), var(--color-purple));
+            border-radius: 50%;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .player-name-display {
+            font-weight: 700;
+            color: var(--color-light);
+            font-size: 0.95em;
+            margin-bottom: 3px;
+            text-align: center;
+        }
+        
+        .player-chips-display {
+            color: var(--color-yellow);
+            font-weight: 700;
+            font-size: 1em;
+        }
+        
+        .player-bet {
+            color: var(--color-orange);
+            font-weight: 600;
+            font-size: 0.85em;
+            margin-top: 3px;
+        }
+        
+        .game-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .game-controls .btn {
+            flex: 1;
+            padding: 12px 8px;
+            font-size: 1em;
+        }
+        
+        .chat-box {
+            margin-top: 15px;
+        }
+        
+        .chat-messages {
+            height: 150px;
+            overflow-y: auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 2px solid rgba(157, 78, 221, 0.2);
+        }
+        
+        .message {
+            margin-bottom: 8px;
+            padding: 6px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        
+        .message:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .message-sender {
+            color: var(--color-purple);
+            font-weight: 700;
+        }
+        
+        .game-log {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #B0B8D9;
+            font-size: 0.85em;
+            transition: all 0.3s;
+        }
+        
+        .log-entry:hover {
+            background: rgba(255, 255, 255, 0.05);
+            padding-left: 8px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #2D3047, #1A1F2C);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            border: 3px solid var(--color-purple);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal h2 {
+            background: linear-gradient(90deg, var(--color-pink), var(--color-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .status-online {
+            background: var(--color-success);
+            box-shadow: 0 0 8px var(--color-success);
+        }
+        
+        .status-offline {
+            background: var(--color-danger);
+        }
+        
+        .room-code-display {
+            font-size: 1.5em;
+            color: var(--color-purple);
+            font-weight: 800;
+            text-align: center;
+            margin: 12px 0;
+            padding: 8px;
+            background: rgba(157, 78, 221, 0.1);
+            border-radius: 8px;
+            border: 2px solid rgba(157, 78, 221, 0.3);
+        }
+        
+        .player-count {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-buttons .btn {
+            flex: 1;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: 800;
+            color: var(--color-yellow);
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #B0B8D9;
+        }
+        
+        .dealer-chip {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--color-yellow), var(--color-orange));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-dark);
+            font-weight: 800;
+            font-size: 0.7em;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            z-index: 15;
+        }
+        
+        .current-bet-display {
+            text-align: center;
+            font-size: 1.1em;
+            color: var(--color-orange);
+            margin: 8px 0;
+            font-weight: 700;
+        }
+        
+        .round-indicator {
+            padding: 6px 15px;
+            background: linear-gradient(90deg, var(--color-pink), var(--color-purple));
+            color: white;
+            border-radius: 15px;
+            font-weight: 700;
+            font-size: 1em;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .player-hand-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .hand-label {
+            color: var(--color-yellow);
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .player-position {
+                min-width: 120px;
+                font-size: 0.85em;
+            }
+            
+            .card {
+                width: 50px;
+                height: 75px;
+                font-size: 1.4em;
+            }
+            
+            .card-value {
+                font-size: 1.2em;
+            }
+            
+            .card-suit {
+                font-size: 0.9em;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .game-controls {
+                flex-wrap: wrap;
+            }
+            
+            .game-controls .btn {
+                flex: 1 0 calc(50% - 8px);
+                padding: 10px 6px;
+                font-size: 0.9em;
+            }
+            
+            .card {
+                width: 45px;
+                height: 68px;
+                font-size: 1.2em;
+            }
+            
+            .card-value {
+                font-size: 1.1em;
+            }
+            
+            .card-suit {
+                font-size: 0.8em;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .player-position {
+                min-width: 100px;
+                padding: 8px;
+            }
+            
+            .player-avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 1em;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>德州扑克多人对战</h1>
+            <p class="subtitle">支持3-8人游戏 | 多巴胺配色 | 沉浸式体验</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="sidebar">
+                <div class="panel">
+                    <h2 class="panel-title">游戏设置</h2>
+                    
+                    <div class="input-group">
+                        <label for="playerName">🎮 你的昵称</label>
+                        <input type="text" id="playerName" placeholder="输入昵称" value="玩家1">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="initialChips">💰 初始筹码</label>
+                        <div class="slider-container">
+                            <input type="range" id="initialChips" min="100" max="10000" step="100" value="1000">
+                            <span class="slider-value" id="chipsValue">1000</span>
+                        </div>
+                    </div>
+                    
+                    <div class="room-code-display" id="roomCodeDisplay">POKER1234</div>
+                    
+                    <div class="action-buttons">
+                        <button id="copyRoomBtn" class="btn btn-info">📋 复制邀请码</button>
+                        <button id="joinRoomBtn" class="btn btn-success">🚪 加入房间</button>
+                    </div>
+                    
+                    <div class="player-count">
+                        <span>👥 玩家人数: <span id="playerCount">1</span>/8</span>
+                        <button id="addBotBtn" class="btn btn-warning">🤖 添加机器人</button>
+                    </div>
+                    
+                    <ul id="playerList" class="player-list">
+                        <li class="player-item active">
+                            <span class="player-name">玩家1 (你)</span>
+                            <span class="player-chips">1000</span>
+                        </li>
+                    </ul>
+                    
+                    <button id="startGameBtn" class="btn" disabled>▶️ 开始游戏</button>
+                    <button id="leaveRoomBtn" class="btn btn-danger" disabled>🚪 离开房间</button>
+                </div>
+                
+                <div class="panel">
+                    <h2 class="panel-title">游戏日志</h2>
+                    <div id="gameLog" class="game-log">
+                        <div class="log-entry">🎮 游戏已就绪，请添加机器人或邀请好友加入。</div>
+                        <div class="log-entry">🎯 点击"添加机器人"按钮添加AI玩家</div>
+                        <div class="log-entry">💡 需要至少3名玩家才能开始游戏</div>
+                    </div>
+                </div>
+                
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="activePlayers">1</div>
+                        <div class="stat-label">活跃玩家</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalPots">0</div>
+                        <div class="stat-label">总奖池</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="gamesPlayed">0</div>
+                        <div class="stat-label">游戏局数</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-area">
+                <div class="game-table-container">
+                    <div class="game-table" id="gameTable">
+                        <!-- 玩家位置将通过JS动态生成 -->
+                    </div>
+                    
+                    <div class="player-hand-container">
+                        <div class="hand-label">你的手牌</div>
+                        <div class="player-cards" id="playerHand">
+                            <!-- 手牌将通过JS动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="table-center">
+                        <div class="round-indicator" id="roundIndicator">等待开始</div>
+                        
+                        <div class="pot-display">
+                            🏆 底池: <span id="potAmount">0</span>
+                        </div>
+                        
+                        <div class="current-bet-display">
+                            💰 当前下注: <span id="currentBetAmount">0</span>
+                        </div>
+                        
+                        <div class="community-cards" id="communityCards">
+                            <!-- 公共牌将通过JS动态生成 -->
+                        </div>
+                        
+                        <div class="game-controls">
+                            <button id="checkBtn" class="btn" disabled>✅ 过牌</button>
+                            <button id="callBtn" class="btn" disabled>🔄 跟注</button>
+                            <button id="raiseBtn" class="btn" disabled>💰 加注</button>
+                            <button id="foldBtn" class="btn" disabled>❌ 弃牌</button>
+                        </div>
+                        
+                        <div class="input-group" style="width: 250px; margin-top: 10px;">
+                            <label for="raiseAmount">加注金额: <span id="raiseValue">50</span></label>
+                            <input type="range" id="raiseAmount" min="20" max="500" step="10" value="50" disabled>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2 class="panel-title">游戏聊天</h2>
+                    <div class="chat-box">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message">
+                                <span class="message-sender">系统:</span> 欢迎来到德州扑克游戏！使用多巴胺配色，享受视觉盛宴！
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="chatInput" placeholder="输入消息..." style="flex-grow: 1; padding: 10px 12px; border-radius: 8px; border: 2px solid rgba(157, 78, 221, 0.3); background: rgba(255, 255, 255, 0.05); color: white;">
+                            <button id="sendBtn" class="btn" style="width: auto;">发送</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="winnerModal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 游戏结果 🎉</h2>
+            <div id="winnerMessage" style="font-size: 1.1em; line-height: 1.5; margin: 15px 0;"></div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button id="newGameBtn" class="btn">🔄 新游戏</button>
+                <button id="quitGameBtn" class="btn btn-danger">🚪 退出房间</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态和配置
+        const gameState = {
+            players: [],
+            currentPlayer: -1,
+            dealerPosition: 0,
+            pot: 0,
+            currentBet: 0,
+            gameStarted: false,
+            gamePhase: 'waiting', // waiting, preflop, flop, turn, river, showdown
+            deck: [],
+            communityCards: [],
+            playerHand: [],
+            roomCode: 'POKER' + Math.floor(1000 + Math.random() * 9000),
+            playerName: '玩家1',
+            playerIndex: 0,
+            initialChips: 1000,
+            maxPlayers: 8,
+            minPlayers: 3,
+            totalPots: 0,
+            gamesPlayed: 0
+        };
+
+        // 扑克牌花色和点数
+        const suits = ['♠', '♥', '♦', '♣'];
+        const values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+        
+        // 牌型权重
+        const handRanks = {
+            '高牌': 0,
+            '一对': 1,
+            '两对': 2,
+            '三条': 3,
+            '顺子': 4,
+            '同花': 5,
+            '葫芦': 6,
+            '四条': 7,
+            '同花顺': 8,
+            '皇家同花顺': 9
+        };
+
+        // DOM元素
+        const playerNameInput = document.getElementById('playerName');
+        const initialChipsInput = document.getElementById('initialChips');
+        const chipsValue = document.getElementById('chipsValue');
+        const roomCodeDisplay = document.getElementById('roomCodeDisplay');
+        const copyRoomBtn = document.getElementById('copyRoomBtn');
+        const joinRoomBtn = document.getElementById('joinRoomBtn');
+        const addBotBtn = document.getElementById('addBotBtn');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const leaveRoomBtn = document.getElementById('leaveRoomBtn');
+        const playerList = document.getElementById('playerList');
+        const playerCount = document.getElementById('playerCount');
+        const gameTable = document.getElementById('gameTable');
+        const potAmount = document.getElementById('potAmount');
+        const currentBetAmount = document.getElementById('currentBetAmount');
+        const communityCardsDiv = document.getElementById('communityCards');
+        const playerHandDiv = document.getElementById('playerHand');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const gameLog = document.getElementById('gameLog');
+        const winnerModal = document.getElementById('winnerModal');
+        const winnerMessage = document.getElementById('winnerMessage');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const quitGameBtn = document.getElementById('quitGameBtn');
+        const checkBtn = document.getElementById('checkBtn');
+        const callBtn = document.getElementById('callBtn');
+        const raiseBtn = document.getElementById('raiseBtn');
+        const foldBtn = document.getElementById('foldBtn');
+        const raiseAmountInput = document.getElementById('raiseAmount');
+        const raiseValue = document.getElementById('raiseValue');
+        const activePlayers = document.getElementById('activePlayers');
+        const totalPots = document.getElementById('totalPots');
+        const gamesPlayed = document.getElementById('gamesPlayed');
+        const roundIndicator = document.getElementById('roundIndicator');
+
+        // 机器人名字库
+        const botNames = ['小明', '小红', '小刚', '小美', '小王', '小李', '小张', '小刘', 'AI玩家1', 'AI玩家2'];
+
+        // 初始化游戏
+        function initGame() {
+            // 设置初始筹码显示
+            initialChipsInput.addEventListener('input', updateChipsValue);
+            updateChipsValue();
+            
+            // 设置加注金额显示
+            raiseAmountInput.addEventListener('input', updateRaiseValue);
+            updateRaiseValue();
+            
+            // 设置事件监听器
+            copyRoomBtn.addEventListener('click', copyRoomCode);
+            joinRoomBtn.addEventListener('click', joinRoom);
+            addBotBtn.addEventListener('click', addBot);
+            startGameBtn.addEventListener('click', startGame);
+            leaveRoomBtn.addEventListener('click', leaveRoom);
+            sendBtn.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+            newGameBtn.addEventListener('click', newGame);
+            quitGameBtn.addEventListener('click', leaveRoom);
+            
+            // 游戏控制按钮事件
+            checkBtn.addEventListener('click', () => playerAction('check'));
+            callBtn.addEventListener('click', () => playerAction('call'));
+            raiseBtn.addEventListener('click', () => playerAction('raise'));
+            foldBtn.addEventListener('click', () => playerAction('fold'));
+            
+            // 设置房间号
+            roomCodeDisplay.textContent = gameState.roomCode;
+            
+            // 初始化玩家列表
+            addPlayer(gameState.playerName, false);
+            
+            // 更新玩家位置
+            updatePlayerPositions();
+            
+            // 添加初始日志
+            addLog('🎮 游戏已初始化。可以添加机器人或邀请好友加入。');
+            addLog(`🎯 房间号: ${gameState.roomCode}`);
+            
+            // 模拟邀请好友
+            setTimeout(() => {
+                if (gameState.players.length < 3) {
+                    addLog('💡 建议至少添加2个机器人开始游戏。');
+                }
+            }, 2000);
+            
+            // 更新游戏统计
+            updateGameStats();
+        }
+
+        // 更新筹码值显示
+        function updateChipsValue() {
+            const value = initialChipsInput.value;
+            chipsValue.textContent = value;
+            gameState.initialChips = parseInt(value);
+            
+            // 更新玩家筹码显示
+            if (gameState.players.length > 0) {
+                gameState.players[0].chips = gameState.initialChips;
+                updatePlayerList();
+            }
+        }
+
+        // 更新加注值显示
+        function updateRaiseValue() {
+            const value = raiseAmountInput.value;
+            raiseValue.textContent = value;
+        }
+
+        // 复制房间号
+        function copyRoomCode() {
+            const tempInput = document.createElement('input');
+            tempInput.value = gameState.roomCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            
+            addChatMessage('系统', '房间号已复制到剪贴板！');
+            addLog('📋 房间号已复制。');
+            
+            // 显示复制成功提示
+            copyRoomBtn.textContent = '✅ 已复制';
+            setTimeout(() => {
+                copyRoomBtn.textContent = '📋 复制邀请码';
+            }, 2000);
+        }
+
+        // 加入房间
+        function joinRoom() {
+            const name = playerNameInput.value.trim() || '玩家';
+            
+            gameState.playerName = name;
+            
+            // 模拟加入房间
+            if (gameState.players.length === 0) {
+                addPlayer(name, false);
+            } else {
+                // 重置并重新加入
+                gameState.players = [];
+                addPlayer(name, false);
+            }
+            
+            addChatMessage('系统', `${name} 加入了房间 ${gameState.roomCode}！`);
+            addLog(`🚪 ${name} 加入了房间。`);
+            
+            // 启用离开房间按钮
+            leaveRoomBtn.disabled = false;
+            
+            // 更新房间显示
+            joinRoomBtn.textContent = '✅ 已加入';
+            setTimeout(() => {
+                joinRoomBtn.textContent = '🚪 加入房间';
+            }, 2000);
+        }
+
+        // 添加机器人
+        function addBot() {
+            if (gameState.players.length >= gameState.maxPlayers) {
+                addChatMessage('系统', '已达到最大玩家数(8人)！');
+                addLog('❌ 无法添加更多机器人，已达到最大玩家数。');
+                return;
+            }
+            
+            // 获取可用的机器人名字
+            const usedNames = gameState.players.map(p => p.name);
+            const availableNames = botNames.filter(name => !usedNames.includes(name));
+            
+            let botName;
+            if (availableNames.length === 0) {
+                // 如果没有可用的名字，生成一个随机名字
+                botName = `机器人${gameState.players.length}`;
+            } else {
+                botName = availableNames[0];
+            }
+            
+            addPlayer(botName, true);
+            addChatMessage('系统', `${botName} 加入了游戏！`);
+            addLog(`🤖 机器人 ${botName} 已加入。`);
+            
+            // 检查是否可以开始游戏
+            if (gameState.players.length >= gameState.minPlayers) {
+                startGameBtn.disabled = false;
+                addLog(`✅ 已有 ${gameState.players.length} 名玩家，可以开始游戏。`);
+            }
+            
+            // 更新按钮状态
+            addBotBtn.textContent = '✅ 已添加';
+            setTimeout(() => {
+                addBotBtn.textContent = '🤖 添加机器人';
+            }, 1500);
+        }
+
+        // 添加玩家
+        function addPlayer(name, isBot) {
+            const playerId = gameState.players.length + 1;
+            const player = {
+                id: playerId,
+                name: name,
+                chips: gameState.initialChips,
+                bet: 0,
+                hand: [],
+                folded: false,
+                isBot: isBot,
+                isActive: true
+            };
+            
+            gameState.players.push(player);
+            updatePlayerList();
+            updatePlayerPositions();
+            updateGameStats();
+            
+            // 如果是第一个玩家，设置为主玩家
+            if (playerId === 1) {
+                gameState.playerIndex = 0;
+            }
+        }
+
+        // 离开房间
+        function leaveRoom() {
+            // 重置游戏状态
+            gameState.players = [];
+            gameState.gameStarted = false;
+            gameState.gamePhase = 'waiting';
+            gameState.pot = 0;
+            gameState.currentBet = 0;
+            gameState.communityCards = [];
+            gameState.playerHand = [];
+            gameState.deck = [];
+            
+            // 更新UI
+            startGameBtn.disabled = true;
+            leaveRoomBtn.disabled = true;
+            addBotBtn.disabled = false;
+            disableGameControls();
+            
+            // 清空玩家列表
+            playerList.innerHTML = '';
+            gameTable.innerHTML = '';
+            communityCardsDiv.innerHTML = '';
+            playerHandDiv.innerHTML = '';
+            potAmount.textContent = '0';
+            currentBetAmount.textContent = '0';
+            roundIndicator.textContent = '等待开始';
+            
+            // 重新添加主玩家
+            addPlayer(gameState.playerName, false);
+            
+            // 添加聊天消息
+            addChatMessage('系统', '已离开房间。');
+            
+            // 添加日志
+            addLog('🚪 已离开房间。');
+            
+            // 隐藏胜利模态框
+            winnerModal.style.display = 'none';
+        }
+
+        // 开始游戏
+        function startGame() {
+            if (gameState.players.length < gameState.minPlayers) {
+                alert(`至少需要${gameState.minPlayers}名玩家才能开始游戏！`);
+                addLog(`❌ 需要至少${gameState.minPlayers}名玩家，当前只有${gameState.players.length}名。`);
+                return;
+            }
+            
+            gameState.gameStarted = true;
+            gameState.gamePhase = 'preflop';
+            startGameBtn.disabled = true;
+            addBotBtn.disabled = true;
+            leaveRoomBtn.disabled = true;
+            
+            // 初始化牌堆
+            initDeck();
+            
+            // 发牌给玩家
+            dealCards();
+            
+            // 设置庄家位置
+            gameState.dealerPosition = (gameState.dealerPosition + 1) % gameState.players.length;
+            
+            // 设置当前玩家（庄家后第一位玩家）
+            gameState.currentPlayer = (gameState.dealerPosition + 1) % gameState.players.length;
+            
+            // 更新UI
+            updatePlayerPositions();
+            updateCommunityCards();
+            updatePlayerHand();
+            enableGameControls();
+            updateRoundIndicator();
+            
+            // 添加聊天消息
+            addChatMessage('系统', '🎮 游戏开始！发牌中...');
+            
+            // 添加日志
+            addLog('🎮 游戏开始！');
+            addLog(`🎯 玩家 ${gameState.players[gameState.currentPlayer].name} 先行动。`);
+            
+            // 更新当前玩家指示
+            highlightCurrentPlayer();
+            
+            // 如果当前玩家是AI，立即行动
+            if (gameState.currentPlayer !== gameState.playerIndex) {
+                setTimeout(aiAction, 1500);
+            }
+            
+            // 更新游戏统计
+            gameState.gamesPlayed++;
+            updateGameStats();
+        }
+
+        // 初始化牌堆
+        function initDeck() {
+            gameState.deck = [];
+            for (let suit of suits) {
+                for (let value of values) {
+                    gameState.deck.push({
+                        suit,
+                        value,
+                        isRed: suit === '♥' || suit === '♦',
+                        rankValue: getCardRankValue(value)
+                    });
+                }
+            }
+            // 洗牌
+            shuffleDeck();
+        }
+
+        // 获取牌面值
+        function getCardRankValue(value) {
+            const rankMap = {
+                '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
+                'J': 11, 'Q': 12, 'K': 13, 'A': 14
+            };
+            return rankMap[value] || 0;
+        }
+
+        // 洗牌
+        function shuffleDeck() {
+            for (let i = gameState.deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameState.deck[i], gameState.deck[j]] = [gameState.deck[j], gameState.deck[i]];
+            }
+        }
+
+        // 发牌
+        function dealCards() {
+            // 重置玩家手牌和下注
+            for (let player of gameState.players) {
+                player.hand = [];
+                player.bet = 0;
+                player.folded = false;
+            }
+            
+            // 每个玩家发两张牌
+            for (let i = 0; i < 2; i++) {
+                for (let player of gameState.players) {
+                    if (gameState.deck.length > 0) {
+                        player.hand.push(gameState.deck.pop());
+                    }
+                }
+            }
+            
+            // 设置当前玩家的手牌
+            if (gameState.playerIndex < gameState.players.length) {
+                gameState.playerHand = gameState.players[gameState.playerIndex].hand;
+            }
+            
+            // 初始下注（小盲注和大盲注）
+            if (gameState.players.length >= 2) {
+                const smallBlindIndex = (gameState.dealerPosition + 1) % gameState.players.length;
+                const bigBlindIndex = (gameState.dealerPosition + 2) % gameState.players.length;
+                
+                const smallBlind = Math.min(20, Math.floor(gameState.initialChips * 0.02));
+                const bigBlind = smallBlind * 2;
+                
+                // 小盲注
+                gameState.players[smallBlindIndex].bet = smallBlind;
+                gameState.players[smallBlindIndex].chips -= smallBlind;
+                
+                // 大盲注
+                gameState.players[bigBlindIndex].bet = bigBlind;
+                gameState.players[bigBlindIndex].chips -= bigBlind;
+                
+                gameState.currentBet = bigBlind;
+                gameState.pot = smallBlind + bigBlind;
+                
+                addLog(`💰 小盲注: ${smallBlind}, 大盲注: ${bigBlind}`);
+            }
+            
+            updatePotDisplay();
+            updateCurrentBetDisplay();
+        }
+
+        // 玩家动作
+        function playerAction(action) {
+            if (!gameState.gameStarted || gameState.currentPlayer !== gameState.playerIndex) {
+                addLog('❌ 现在不是你的回合！');
+                return;
+            }
+            
+            const player = gameState.players[gameState.playerIndex];
+            
+            switch(action) {
+                case 'check':
+                    if (gameState.currentBet > player.bet) {
+                        addLog('❌ 无法过牌，当前有下注。');
+                        return;
+                    }
+                    addLog(`✅ ${player.name} 选择过牌。`);
+                    addChatMessage(player.name, '过牌');
+                    break;
+                case 'call':
+                    const callAmount = gameState.currentBet - player.bet;
+                    if (callAmount > player.chips) {
+                        addLog('❌ 筹码不足，无法跟注。');
+                        return;
+                    }
+                    player.chips -= callAmount;
+                    player.bet += callAmount;
+                    gameState.pot += callAmount;
+                    addLog(`✅ ${player.name} 跟注 ${callAmount}。`);
+                    addChatMessage(player.name, `跟注 ${callAmount}`);
+                    break;
+                case 'raise':
+                    const raiseAmount = parseInt(raiseAmountInput.value);
+                    const totalRaiseAmount = (gameState.currentBet - player.bet) + raiseAmount;
+                    if (totalRaiseAmount > player.chips) {
+                        addLog('❌ 筹码不足，无法加注。');
+                        return;
+                    }
+                    player.chips -= totalRaiseAmount;
+                    player.bet = gameState.currentBet + raiseAmount;
+                    gameState.currentBet = player.bet;
+                    gameState.pot += totalRaiseAmount;
+                    addLog(`💰 ${player.name} 加注到 ${gameState.currentBet}。`);
+                    addChatMessage(player.name, `加注到 ${gameState.currentBet}`);
+                    break;
+                case 'fold':
+                    player.folded = true;
+                    addLog(`❌ ${player.name} 选择弃牌。`);
+                    addChatMessage(player.name, '弃牌');
+                    break;
+            }
+            
+            updatePotDisplay();
+            updateCurrentBetDisplay();
+            updatePlayerPositions();
+            
+            // 切换到下一个玩家
+            nextPlayer();
+            
+            // 检查游戏是否结束
+            checkGameEnd();
+        }
+
+        // 下一个玩家
+        function nextPlayer() {
+            let attempts = 0;
+            const maxAttempts = gameState.players.length;
+            
+            do {
+                gameState.currentPlayer = (gameState.currentPlayer + 1) % gameState.players.length;
+                attempts++;
+            } while (gameState.players[gameState.currentPlayer].folded && 
+                    attempts < maxAttempts);
+            
+            // 检查是否所有玩家都弃牌了
+            const activePlayers = gameState.players.filter(p => !p.folded);
+            if (activePlayers.length === 0) {
+                addLog('❌ 所有玩家都弃牌了，游戏重新开始。');
+                newGame();
+                return;
+            }
+            
+            addLog(`🎯 轮到玩家 ${gameState.players[gameState.currentPlayer].name} 行动。`);
+            highlightCurrentPlayer();
+            
+            // 如果轮到AI玩家，自动行动
+            if (gameState.currentPlayer !== gameState.playerIndex && gameState.gameStarted) {
+                setTimeout(aiAction, 1500);
+            }
+        }
+
+        // AI玩家行动
+        function aiAction() {
+            if (!gameState.gameStarted || gameState.currentPlayer === gameState.playerIndex) return;
+            
+            const player = gameState.players[gameState.currentPlayer];
+            if (player.folded || !player.isBot) {
+                nextPlayer();
+                return;
+            }
+            
+            // 改进的AI逻辑
+            let action;
+            const random = Math.random();
+            
+            // 根据当前下注情况决定行动
+            if (gameState.currentBet === 0) {
+                // 无人下注时，可以选择过牌、下注
+                if (random < 0.6) {
+                    action = 'check';
+                } else {
+                    action = 'call'; // 模拟下注
+                }
+            } else if (gameState.currentBet > player.bet) {
+                // 有人下注时，需要决定跟注、加注或弃牌
+                const callAmount = gameState.currentBet - player.bet;
+                if (player.chips < callAmount) {
+                    // 筹码不足，只能弃牌
+                    action = 'fold';
+                } else if (random < 0.5) {
+                    action = 'call';
+                } else if (random < 0.8 && player.chips >= callAmount + 50) {
+                    // 有足够筹码时可以加注
+                    action = 'raise';
+                } else {
+                    action = 'fold';
+                }
+            } else {
+                // 已跟注当前下注，可以选择过牌
+                action = 'check';
+            }
+            
+            // 执行AI动作
+            switch(action) {
+                case 'check':
+                    if (gameState.currentBet > player.bet) {
+                        // 无法过牌，改为弃牌
+                        player.folded = true;
+                        addLog(`❌ ${player.name} 选择弃牌（无法过牌）。`);
+                        addChatMessage(player.name, '弃牌');
+                    } else {
+                        addLog(`✅ ${player.name} 选择过牌。`);
+                        addChatMessage(player.name, '过牌');
+                    }
+                    break;
+                case 'call':
+                    const callAmount = gameState.currentBet - player.bet;
+                    player.chips -= callAmount;
+                    player.bet += callAmount;
+                    gameState.pot += callAmount;
+                    addLog(`✅ ${player.name} 跟注 ${callAmount}。`);
+                    addChatMessage(player.name, `跟注 ${callAmount}`);
+                    break;
+                case 'raise':
+                    const raiseAmount = 50;
+                    const totalRaiseAmount = (gameState.currentBet - player.bet) + raiseAmount;
+                    player.chips -= totalRaiseAmount;
+                    player.bet = gameState.currentBet + raiseAmount;
+                    gameState.currentBet = player.bet;
+                    gameState.pot += totalRaiseAmount;
+                    addLog(`💰 ${player.name} 加注到 ${gameState.currentBet}。`);
+                    addChatMessage(player.name, `加注到 ${gameState.currentBet}`);
+                    break;
+                case 'fold':
+                    player.folded = true;
+                    addLog(`❌ ${player.name} 选择弃牌。`);
+                    addChatMessage(player.name, '弃牌');
+                    break;
+            }
+            
+            updatePotDisplay();
+            updateCurrentBetDisplay();
+            updatePlayerPositions();
+            
+            // 切换到下一个玩家
+            setTimeout(() => {
+                nextPlayer();
+                checkGameEnd();
+            }, 1000);
+        }
+
+        // 检查游戏是否结束
+        function checkGameEnd() {
+            const activePlayers = gameState.players.filter(p => !p.folded);
+            
+            if (activePlayers.length === 1 && gameState.gameStarted) {
+                // 只有一名玩家未弃牌，游戏结束
+                endGame(activePlayers[0]);
+                return;
+            }
+            
+            // 检查是否所有未弃牌玩家都已完成当前回合
+            const allActed = gameState.players.every(p => {
+                if (p.folded) return true;
+                return p.bet === gameState.currentBet;
+            });
+            
+            if (allActed && gameState.gameStarted) {
+                advanceGamePhase();
+            }
+        }
+
+        // 进入下一游戏阶段
+        function advanceGamePhase() {
+            switch(gameState.gamePhase) {
+                case 'preflop':
+                    gameState.gamePhase = 'flop';
+                    dealCommunityCards(3);
+                    addLog('🃏 翻牌圈：发出3张公共牌');
+                    break;
+                case 'flop':
+                    gameState.gamePhase = 'turn';
+                    dealCommunityCards(1);
+                    addLog('🃏 转牌圈：发出第4张公共牌');
+                    break;
+                case 'turn':
+                    gameState.gamePhase = 'river';
+                    dealCommunityCards(1);
+                    addLog('🃏 河牌圈：发出第5张公共牌');
+                    break;
+                case 'river':
+                    gameState.gamePhase = 'showdown';
+                    addLog('🎯 摊牌：比较手牌大小');
+                    determineWinner();
+                    break;
+            }
+            
+            // 重置下注
+            for (let player of gameState.players) {
+                player.bet = 0;
+            }
+            gameState.currentBet = 0;
+            
+            // 重置当前玩家为第一个未弃牌玩家
+            for (let i = 0; i < gameState.players.length; i++) {
+                if (!gameState.players[i].folded) {
+                    gameState.currentPlayer = i;
+                    break;
+                }
+            }
+            
+            updateCurrentBetDisplay();
+            updateCommunityCards();
+            updatePlayerPositions();
+            updateRoundIndicator();
+            highlightCurrentPlayer();
+            
+            // 如果当前玩家是AI，触发行动
+            if (gameState.currentPlayer !== gameState.playerIndex && gameState.gamePhase !== 'showdown') {
+                setTimeout(aiAction, 1500);
+            }
+        }
+
+        // 发出公共牌
+        function dealCommunityCards(count) {
+            for (let i = 0; i < count; i++) {
+                if (gameState.deck.length > 0) {
+                    gameState.communityCards.push(gameState.deck.pop());
+                }
+            }
+        }
+
+        // 确定赢家
+        function determineWinner() {
+            const activePlayers = gameState.players.filter(p => !p.folded);
+            if (activePlayers.length === 0) {
+                addLog('❌ 没有赢家，所有玩家都弃牌了。');
+                newGame();
+                return;
+            }
+            
+            // 简化版：随机选择一个未弃牌的玩家作为赢家
+            // 在实际游戏中，这里应该比较牌型
+            const winnerIndex = Math.floor(Math.random() * activePlayers.length);
+            const winner = activePlayers[winnerIndex];
+            
+            endGame(winner);
+        }
+
+        // 结束游戏
+        function endGame(winner) {
+            gameState.gameStarted = false;
+            
+            // 赢家获得底池
+            winner.chips += gameState.pot;
+            gameState.totalPots += gameState.pot;
+            
+            // 显示赢家模态框
+            winnerMessage.innerHTML = `
+                <p>🎉 恭喜 <strong style="color: var(--color-purple);">${winner.name}</strong> 赢得本局！</p>
+                <p>🏆 获得底池: <strong style="color: var(--color-yellow);">${gameState.pot}</strong> 筹码</p>
+                <p>💰 ${winner.name} 现在有 <strong style="color: var(--color-yellow);">${winner.chips}</strong> 筹码</p>
+            `;
+            winnerModal.style.display = 'flex';
+            
+            // 添加日志
+            addLog(`🎉 游戏结束！${winner.name} 赢得 ${gameState.pot} 筹码！`);
+            
+            // 禁用游戏控制按钮
+            disableGameControls();
+            
+            // 更新游戏统计
+            updateGameStats();
+        }
+
+        // 新游戏
+        function newGame() {
+            winnerModal.style.display = 'none';
+            
+            // 重置游戏状态
+            gameState.pot = 0;
+            gameState.currentBet = 0;
+            gameState.communityCards = [];
+            gameState.gamePhase = 'preflop';
+            gameState.deck = [];
+            
+            // 重置玩家下注和弃牌状态
+            for (let player of gameState.players) {
+                player.bet = 0;
+                player.folded = false;
+                // 如果玩家筹码为0，重置为初始筹码
+                if (player.chips <= 0) {
+                    player.chips = gameState.initialChips;
+                }
+            }
+            
+            // 开始新游戏
+            startGame();
+        }
+
+        // 更新底池显示
+        function updatePotDisplay() {
+            potAmount.textContent = gameState.pot;
+        }
+
+        // 更新当前下注显示
+        function updateCurrentBetDisplay() {
+            currentBetAmount.textContent = gameState.currentBet;
+        }
+
+        // 更新回合指示器
+        function updateRoundIndicator() {
+            const roundNames = {
+                'waiting': '等待开始',
+                'preflop': '翻牌前',
+                'flop': '翻牌圈',
+                'turn': '转牌圈',
+                'river': '河牌圈',
+                'showdown': '摊牌'
+            };
+            
+            roundIndicator.textContent = roundNames[gameState.gamePhase] || '未知';
+        }
+
+        // 更新玩家列表
+        function updatePlayerList() {
+            playerList.innerHTML = '';
+            playerCount.textContent = gameState.players.length;
+            
+            for (let i = 0; i < gameState.players.length; i++) {
+                const player = gameState.players[i];
+                const li = document.createElement('li');
+                li.className = `player-item ${player.folded ? 'folded' : ''} ${gameState.currentPlayer === i ? 'active' : ''}`;
+                li.innerHTML = `
+                    <div>
+                        <span class="player-name">${player.name} ${i === gameState.playerIndex ? '(你)' : ''}</span>
+                        <div class="player-status ${player.folded ? 'status-folded' : 'status-active'}">
+                            ${player.folded ? '已弃牌' : (gameState.currentPlayer === i ? '行动中' : '等待中')}
+                        </div>
+                    </div>
+                    <span class="player-chips">${player.chips}</span>
+                `;
+                playerList.appendChild(li);
+            }
+            
+            // 更新开始游戏按钮状态
+            startGameBtn.disabled = gameState.players.length < gameState.minPlayers || gameState.gameStarted;
+        }
+
+        // 更新玩家位置
+        function updatePlayerPositions() {
+            gameTable.innerHTML = '';
+            
+            const totalPlayers = gameState.players.length;
+            const radius = 200; // 减小圆形半径以适应更小的屏幕
+            const centerX = 50; // 百分比
+            const centerY = 50; // 百分比
+            
+            for (let i = 0; i < totalPlayers; i++) {
+                const player = gameState.players[i];
+                
+                // 计算圆形布局的位置
+                const angle = (2 * Math.PI * i) / totalPlayers - Math.PI / 2;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                
+                const playerDiv = document.createElement('div');
+                playerDiv.className = `player-position ${gameState.currentPlayer === i ? 'player-turn' : ''}`;
+                playerDiv.style.left = `${x}%`;
+                playerDiv.style.top = `${y}%`;
+                playerDiv.style.transform = 'translate(-50%, -50%)';
+                
+                let dealerChip = '';
+                if (i === gameState.dealerPosition) {
+                    dealerChip = '<div class="dealer-chip">D</div>';
+                }
+                
+                playerDiv.innerHTML = `
+                    <div class="player-info">
+                        ${dealerChip}
+                        <div class="player-avatar">${player.name.charAt(0)}</div>
+                        <div class="player-name-display">${player.name} ${i === gameState.playerIndex ? '(你)' : ''}</div>
+                        <div class="player-chips-display">${player.chips}</div>
+                        <div class="player-bet">下注: ${player.bet}</div>
+                        <div class="player-status ${player.folded ? 'status-folded' : 'status-active'}">
+                            ${player.folded ? '已弃牌' : (gameState.currentPlayer === i ? '行动中' : '')}
+                        </div>
+                    </div>
+                `;
+                gameTable.appendChild(playerDiv);
+            }
+        }
+
+        // 高亮当前玩家
+        function highlightCurrentPlayer() {
+            updatePlayerPositions();
+            updatePlayerList();
+            
+            // 启用/禁用控制按钮
+            if (gameState.currentPlayer === gameState.playerIndex) {
+                enableGameControls();
+            } else {
+                disableGameControls();
+            }
+        }
+
+        // 更新公共牌
+        function updateCommunityCards() {
+            communityCardsDiv.innerHTML = '';
+            
+            for (let card of gameState.communityCards) {
+                const cardDiv = createCardElement(card);
+                communityCardsDiv.appendChild(cardDiv);
+            }
+            
+            // 添加背面朝上的牌（如果公共牌不足5张）
+            for (let i = gameState.communityCards.length; i < 5; i++) {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card back';
+                cardDiv.textContent = '?';
+                communityCardsDiv.appendChild(cardDiv);
+            }
+        }
+
+        // 更新玩家手牌
+        function updatePlayerHand() {
+            playerHandDiv.innerHTML = '';
+            
+            if (gameState.playerHand.length > 0) {
+                for (let card of gameState.playerHand) {
+                    const cardDiv = createCardElement(card);
+                    playerHandDiv.appendChild(cardDiv);
+                }
+            } else {
+                // 显示背面朝上的牌
+                for (let i = 0; i < 2; i++) {
+                    const cardDiv = document.createElement('div');
+                    cardDiv.className = 'card back';
+                    cardDiv.textContent = '?';
+                    playerHandDiv.appendChild(cardDiv);
+                }
+            }
+        }
+
+        // 创建牌元素
+        function createCardElement(card) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = `card ${card.isRed ? 'red' : ''}`;
+            
+            cardDiv.innerHTML = `
+                <div class="card-value">${card.value}</div>
+                <div class="card-suit">${card.suit}</div>
+            `;
+            
+            return cardDiv;
+        }
+
+        // 启用游戏控制按钮
+        function enableGameControls() {
+            checkBtn.disabled = false;
+            callBtn.disabled = false;
+            raiseBtn.disabled = false;
+            foldBtn.disabled = false;
+            raiseAmountInput.disabled = false;
+        }
+
+        // 禁用游戏控制按钮
+        function disableGameControls() {
+            checkBtn.disabled = true;
+            callBtn.disabled = true;
+            raiseBtn.disabled = true;
+            foldBtn.disabled = true;
+            raiseAmountInput.disabled = true;
+        }
+
+        // 添加聊天消息
+        function addChatMessage(sender, message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            messageDiv.innerHTML = `<span class="message-sender">${sender}:</span> ${message}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 发送消息
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (message && gameState.playerName) {
+                addChatMessage(gameState.playerName, message);
+                chatInput.value = '';
+                
+                // 模拟其他玩家回复
+                if (gameState.players.length > 1) {
+                    setTimeout(() => {
+                        const otherPlayers = gameState.players.filter(p => p.name !== gameState.playerName && p.isBot);
+                        if (otherPlayers.length > 0) {
+                            const randomPlayer = otherPlayers[Math.floor(Math.random() * otherPlayers.length)];
+                            const responses = ['好牌！', '该你了', '我跟', '加注！', '过牌'];
+                            const response = responses[Math.floor(Math.random() * responses.length)];
+                            addChatMessage(randomPlayer.name, response);
+                        }
+                    }, 1000);
+                }
+            }
+        }
+
+        // 添加游戏日志
+        function addLog(message) {
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            gameLog.appendChild(logEntry);
+            gameLog.scrollTop = gameLog.scrollHeight;
+        }
+
+        // 更新游戏统计
+        function updateGameStats() {
+            activePlayers.textContent = gameState.players.filter(p => !p.folded && p.isActive).length;
+            totalPots.textContent = gameState.totalPots;
+            gamesPlayed.textContent = gameState.gamesPlayed;
+        }
+
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>
